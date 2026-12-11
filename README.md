@@ -118,14 +118,15 @@ python -m unittest discover -s tests -v
 
 ## Git и GitHub
 
-Репозиторий уже инициализирован, первый коммит сделан. Чтобы привязать GitHub:
+Репозиторий проекта: **https://github.com/arturshevelev77/WaveRadio**
+
+Удалённый репозиторий `origin` уже настроен, ветка `main` отслеживается:
 
 ```bash
-git remote add origin https://github.com/ПОЛЬЗОВАТЕЛЬ/ИМЯ-РЕПОЗИТОРИЯ.git
-git branch -M main
-git push -u origin main
+git pull        # забрать изменения
+git push        # отправить свои
 ```
 
-Если репозиторий ещё не создан — создайте пустой репозиторий на GitHub (без
-README), затем выполните команды выше. Для входа можно использовать
-`gh auth login` (GitHub CLI) или обычный Git Credential Manager.
+Для входа на другом компьютере используйте `gh auth login` (GitHub CLI) или
+обычный Git Credential Manager. База `radio_server.db`, логи и кэш в git не
+попадают — их создаёт приложение при запуске.
