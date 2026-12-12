@@ -64,8 +64,7 @@ jobs:
           rm -rf "$APPDIR" && mkdir -p "$APPDIR/usr/bin"
           cp -r dist/WaveRadio/* "$APPDIR/usr/bin/"
           cp packaging/WaveRadio.desktop "$APPDIR/"
-          convert -size 256x256 xc:"#2f7bff" -fill white -gravity center \
-            -pointsize 120 -annotate 0 "WR" "$APPDIR/WaveRadio.png"
+          convert -size 256x256 xc:none -fill "#2f7bff" -draw "roundrectangle 0,0 255,255 48,48" "$APPDIR/WaveRadio.png"
           cp packaging/AppRun "$APPDIR/AppRun"
           chmod +x "$APPDIR/AppRun"
           curl -L -o appimagetool \
