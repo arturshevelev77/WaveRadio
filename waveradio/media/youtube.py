@@ -48,7 +48,7 @@ def resolve_sources(sources, cookies_browser="", min_min=1, max_min=12):
             src = str(src).strip()
             if not src:
                 continue
-            url = src if src.startswith("http") else f"ytsearch25:{src}"
+            url = src if src.startswith("http") else f"ytsearch60:{src}"
             info = y.extract_info(url, download=False) or {}
             for e in info.get("entries") or []:
                 if not e:
