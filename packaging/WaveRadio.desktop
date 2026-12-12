@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WaveRadio
+Comment=Виртуальное радио: эфир по расписанию и YouTube Music
+Exec=WaveRadio
+Icon=WaveRadio
+Categories=Audio;Music;
+Terminal=false

@@ -17,16 +17,16 @@ for _d in (BASE, CACHE):
 DEFAULT_SERVER_URL = "http://127.0.0.1:8765"
 
 DEFAULT_STATIONS = [
-    {"freq": 88.3,  "name": "Lo-Fi ночь",       "src": "lofi hip hop songs"},
-    {"freq": 90.1,  "name": "Synthwave",        "src": "synthwave songs"},
-    {"freq": 92.5,  "name": "Инди",             "src": "indie chill songs"},
-    {"freq": 94.8,  "name": "Phonk драйв",      "src": "phonk songs"},
-    {"freq": 97.2,  "name": "Классический рок", "src": "classic rock hits"},
-    {"freq": 99.5,  "name": "Поп-хиты",         "src": "pop hits songs"},
-    {"freq": 101.7, "name": "Deep house",       "src": "deep house songs"},
-    {"freq": 103.4, "name": "Метал",            "src": "heavy metal songs"},
-    {"freq": 105.6, "name": "Русский рэп",      "src": "русский рэп песни"},
-    {"freq": 107.0, "name": "Джаз",             "src": "smooth jazz songs"},
+    {"freq": 88.3,  "name": "Lo-Fi ночь",       "src": "lofi hip hop official audio"},
+    {"freq": 90.1,  "name": "Synthwave",        "src": "synthwave official audio"},
+    {"freq": 92.5,  "name": "Инди",             "src": "indie rock official audio"},
+    {"freq": 94.8,  "name": "Phonk драйв",      "src": "phonk official audio"},
+    {"freq": 97.2,  "name": "Классический рок", "src": "classic rock official audio"},
+    {"freq": 99.5,  "name": "Поп-хиты",         "src": "pop hits official audio"},
+    {"freq": 101.7, "name": "Deep house",       "src": "deep house official audio"},
+    {"freq": 103.4, "name": "Метал",            "src": "heavy metal official audio"},
+    {"freq": 105.6, "name": "Русский рэп",      "src": "русский рэп official audio"},
+    {"freq": 107.0, "name": "Джаз",             "src": "smooth jazz official audio"},
 ]
 
 DEFAULTS = {
