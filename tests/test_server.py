@@ -1,4 +1,5 @@
 """Сквозные тесты сервера без внешних зависимостей."""
+import http.client
 import json
 import tempfile
 import threading
@@ -8,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 from waveradio.net.client import ServerClient
+from wave_radio_server.__main__ import resolve_invite
 from wave_radio_server.config import ServerConfig
 from wave_radio_server.server import create_server
 
@@ -110,6 +112,20 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(self.req("POST", "/api/register",
                                   {"name": "x", "password": "short"})[0], 400)
 
+    def test_error_closes_connection(self):
+        # Тело запроса при ошибке не читается, поэтому соединение должно
+        # закрыться, а не превращаться в мусорный следующий запрос.
+        conn = http.client.HTTPConnection("127.0.0.1", self.srv.server_address[1], timeout=5)
+        try:
+            conn.request("POST", "/api/nope", body=json.dumps({"x": 1}),
+                         headers={"Content-Type": "application/json"})
+            resp = conn.getresponse()
+            self.assertEqual(resp.status, 404)
+            self.assertEqual((resp.getheader("Connection") or "").lower(), "close")
+            resp.read()
+        finally:
+            conn.close()
+
     def test_client_contract(self):
         cl = ServerClient(self.base)
         self.assertTrue(cl.ping()["ok"])
@@ -125,6 +141,17 @@ class ServerTests(unittest.TestCase):
         self.assertEqual(cl.get_station(sid)["name"], "Client FM")
         cl.delete_station(sid)
         self.assertNotIn(sid, [s["id"] for s in cl.list_stations()])
+
+
+class InviteTests(unittest.TestCase):
+    def test_generated(self):
+        first, second = resolve_invite(""), resolve_invite("")
+        self.assertTrue(first)
+        self.assertNotEqual(first, second)
+
+    def test_explicit_and_none(self):
+        self.assertEqual(resolve_invite("МОЙ_КОД"), "МОЙ_КОД")
+        self.assertIsNone(resolve_invite(None))
 
 
 if __name__ == "__main__":

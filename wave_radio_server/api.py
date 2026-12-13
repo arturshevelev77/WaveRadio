@@ -42,6 +42,7 @@ HOME_HTML = """<!doctype html>
 class Handler(BaseHTTPRequestHandler):
     server_version = "WaveRadio"
     protocol_version = "HTTP/1.1"
+    timeout = 30          # не держим поток, если клиент завис на середине запроса
 
     def log_message(self, fmt, *a):
         if self.server.cfg.verbose:
@@ -55,6 +56,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 
@@ -65,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
 
@@ -120,15 +125,20 @@ class Handler(BaseHTTPRequestHandler):
             self.query = urllib.parse.parse_qs(parts.query)
             self.dispatch(method, path)
         except ApiErr as e:
+            # На ошибке закрываем соединение: тело запроса могло остаться
+            # непрочитанным (лимит, 404) и иначе попадёт в следующий запрос.
+            self.close_connection = True
             self.reply(e.code, {"error": e.msg})
         except Exception as e:                      # noqa: BLE001
             sys.stderr.write("server error: %r\n" % (e,))
+            self.close_connection = True
             self.reply(500, {"error": "Внутренняя ошибка сервера"})
 
     def dispatch(self, method, path):
         cfg, store = self.server.cfg, self.server.store
         if method == "GET" and path in ("", "/"):
-            reg = "по приглашению" if cfg.invite else ("закрыта" if cfg.no_register else "открыта")
+            reg = ("закрыта" if cfg.no_register
+                   else "по приглашению" if cfg.invite else "открыта")
             return self.reply_html(200, HOME_HTML.format(version=VERSION, registration=reg))
         if method == "GET" and path == "/api/ping":
             return self.reply(200, {"ok": True, "app": "WaveRadio", "time": time.time(),

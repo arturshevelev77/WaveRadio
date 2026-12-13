@@ -76,6 +76,14 @@ def load_config():
         cfg["station_stats"] = {}
     if not str(cfg.get("server_url") or "").strip():
         cfg["server_url"] = DEFAULT_SERVER_URL
+    # Битые границы диапазона ломают шкалу и настройку (например, min > max).
+    try:
+        bmin, bmax = float(cfg["band_min"]), float(cfg["band_max"])
+    except (KeyError, TypeError, ValueError):
+        bmin, bmax = DEFAULTS["band_min"], DEFAULTS["band_max"]
+    if not (60.0 <= bmin < bmax <= 120.0):
+        bmin, bmax = DEFAULTS["band_min"], DEFAULTS["band_max"]
+    cfg["band_min"], cfg["band_max"] = bmin, bmax
     return cfg
 
 

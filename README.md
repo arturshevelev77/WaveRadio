@@ -47,7 +47,8 @@ ngrok http 8765
 
 Полученную ссылку `https://....ngrok-free.app` отправьте друзьям — они
 вставляют её в настройках. Регистрация на локальном сервере открыта; если
-хотите закрыть её, запускайте сервер с `--invite КОД` или `--no-register`.
+хотите закрыть её, запускайте сервер с `--invite КОД` (а с `--invite` без
+кода он сам сгенерирует случайный) или `--no-register`.
 
 ## Ручной запуск сервера
 
@@ -57,6 +58,7 @@ ngrok http 8765
 python radio_server.py                       # 127.0.0.1:8765
 python radio_server.py --host 0.0.0.0        # доступен по сети
 python radio_server.py --invite МОЙ_КОД      # регистрация по приглашению
+python radio_server.py --invite              # случайный код приглашения
 python radio_server.py --no-register         # только вход
 python -m wave_radio_server --help           # то же самое
 ```

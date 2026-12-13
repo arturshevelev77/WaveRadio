@@ -176,6 +176,12 @@ class Settings(QDialog):
         self.chk(f, "Потрескивание эфира", "crackle")
         self.sp_bmin = self.spn(f, "Начало диапазона, МГц", "band_min", 60, 100, 0.5, 1)
         self.sp_bmax = self.spn(f, "Конец диапазона, МГц", "band_max", 90, 120, 0.5, 1)
+        # Не даём выставить начало диапазона выше конца: иначе шкала
+        # переворачивается и настройка перестаёт работать.
+        self.sp_bmin.valueChanged.connect(
+            lambda v: self.sp_bmax.setMinimum(v + 0.1))
+        self.sp_bmax.valueChanged.connect(
+            lambda v: self.sp_bmin.setMaximum(v - 0.1))
         b_fm = QPushButton("Сбросить диапазон на стандартный FM (87.5 – 108.0)")
         b_fm.clicked.connect(self.reset_fm_band)
         f.addRow("", b_fm)
@@ -370,11 +376,14 @@ class Settings(QDialog):
         QTimer.singleShot(500, self._reload_stations_table)
 
     def _do_logout(self):
-        self.eng.client().logout()
+        # Запрос на сервер отправляем в фоне: если он недоступен, интерфейс
+        # не должен зависать на таймауте HTTP.
+        old = self.eng.conn.client(token=self.cfg.get("server_token", ""))
         self.cfg["server_token"] = ""
         self.cfg["server_user"] = ""
         save_config(self.cfg)
         self._update_auth_ui()
+        threading.Thread(target=old.logout, daemon=True).start()
         self.eng.sync_server_async()
         QTimer.singleShot(300, self._reload_stations_table)
 
