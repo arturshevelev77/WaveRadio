@@ -144,7 +144,11 @@ class ConnectionManager:
         db = (root / "radio_server.db") if (root / "wave_radio.py").exists() \
             else (BASE / "radio_server.db")
         common = ["--host", "127.0.0.1", "--port", str(port), "--db", str(db), "--watch-stdin"]
-        if (root / "wave_radio_server" / "__main__.py").exists():
+        if getattr(sys, "frozen", False):
+            # В собранной версии (PyInstaller, в т.ч. AppImage) исходников сервера
+            # нет, поэтому запускаем сами себя в режиме сервера.
+            cmd = [sys.executable, "--serve-local"] + common
+        elif (root / "wave_radio_server" / "__main__.py").exists():
             cmd = [sys.executable, "-m", "wave_radio_server"] + common
         else:
             script = root / "radio_server.py"
